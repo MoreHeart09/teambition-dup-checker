@@ -21,8 +21,8 @@ irm https://raw.githubusercontent.com/MoreHeart09/teambition-dup-checker/main/in
 
 运行后会自动完成：
 1. 从 GitHub 拉取最新版插件并部署到系统固定目录 `%LOCALAPPDATA%\TeambitionDupChecker`（防误删）
-2. 自动把安装路径复制到剪贴板，并打开 Chrome / Edge 的扩展程序页
-3. 弹出安装向导：首次安装打开「开发者模式」->「加载已解压的扩展程序」-> `Ctrl+V` 粘贴回车即可；后续升级只需重新跑同一条命令并在扩展卡片上点一下刷新图标
+2. 自动把安装路径复制到剪贴板，弹出图形化安装向导
+3. 打开 Chrome 扩展页（`chrome://extensions/`）并开启「开发者模式」后，点向导里的「定位插件文件夹」把 `TeambitionDupChecker` 直接拖进扩展页，或点「加载已解压的扩展程序」按 `Ctrl+V` 粘贴路径即可；后续升级只需重新跑同一条命令并在扩展卡片上点一下刷新图标
 
 ## 核心特点
 - **全项目通用**：自动识别当前网址中的 `projectId`，通过 Teambition 项目自定义字段接口按**字段名称**动态匹配 `customfieldId`，无需绑定任何特定项目或视图。
