@@ -1,19 +1,28 @@
 name: Publish extension
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, e.g. v1.2.0
+        required: true
+        type: string
   push:
     tags: ['v*']
 permissions:
   contents: write
 jobs:
   publish:
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
       - name: Validate and package
         run: |
-          test "v$(node -p 'require("./manifest.json").version')" = "$GITHUB_REF_NAME"
+          test "v$(node -p 'require("./manifest.json").version')" = "$TAG"
           node --check popup.js
           node --check content.js
           node --test tests/*.test.cjs
@@ -23,5 +32,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "Teambition 工单助手 $GITHUB_REF_NAME" --notes-file RELEASE.md Teambition.zip install.cmd
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          gh release create "$TAG" --verify-tag --draft --title "Teambition 工单助手 $TAG" --notes-file RELEASE.md Teambition.zip install.cmd
+          gh release edit "$TAG" --draft=false --latest
