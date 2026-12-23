@@ -1,72 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teambition 工单查重助手</title>
-  <link rel="stylesheet" href="popup.css" />
+<meta charset="utf-8">
+<title>工单助手</title>
+<link rel="stylesheet" href="popup.css">
+<script src="popup.js" defer></script>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand">
-        <img src="icons/icon48.png" alt="logo" class="logo" />
-        <div>
-          <h1>Teambition 查重助手</h1>
-          <p class="subtitle">全项目通用 · 原地查重不跳页</p>
-        </div>
-      </div>
-      <label class="switch" title="启用/暂停插件">
-        <input type="checkbox" id="enabledToggle" />
-        <span class="slider"></span>
-      </label>
-    </header>
-
-    <main class="body">
-      <section class="field-group">
-        <label class="label" for="fieldNamesInput">
-          监控的自定义字段名称
-          <span class="hint">每行一个（或用逗号分隔），换项目自动匹配字段 ID</span>
-        </label>
-        <textarea
-          id="fieldNamesInput"
-          rows="3"
-          placeholder="超管账号&#10;超管邮箱"
-        ></textarea>
-      </section>
-
-      <section class="row-setting">
-        <div class="row-text">
-          <div class="row-title">打开工单自动查重</div>
-          <div class="row-desc">关闭后仅显示「点击查重」按钮按需触发</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="autoCheckToggle" />
-          <span class="slider"></span>
-        </label>
-      </section>
-
-      <section class="field-group">
-        <label class="label" for="matchModeSelect">查重匹配方式</label>
-        <select id="matchModeSelect" class="select">
-          <option value="exact">精确匹配（推荐，完全一致才算重复）</option>
-          <option value="contains">模糊包含匹配（支持前后多字符/子串）</option>
-        </select>
-      </section>
-
-      <div class="actions">
-        <button type="button" id="saveBtn" class="btn btn-primary">保存设置</button>
-        <button type="button" id="refreshCacheBtn" class="btn btn-secondary">刷新当前页查重</button>
-      </div>
-
-      <div id="statusToast" class="toast" aria-live="polite"></div>
-    </main>
-
-    <footer class="footer">
-      <span>仅查询当前打开的项目全部工单（自动排除当前工单本身）</span>
-    </footer>
-  </div>
-
-  <script src="popup.js"></script>
-</body>
-</html>
+<header>
+  <svg class="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="white"/><path d="M10 11h20v6a3 3 0 0 0 0 6v6H10v-6a3 3 0 0 0 0-6z" fill="#2568ef"/><path d="m16 20 3 3 6-6"/></svg>
+  <div><small>TEAMBITION</small><h1>工单助手</h1></div>
+  <label class="power"><span id="state">已启用</span><input type="checkbox" id="enabledToggle" aria-label="启用工单助手"></label>
+</header>
+<main>
+<section>
+  <h2><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V5q0-2 2-2h9v2m-4 9 2 2 4-4"/></svg>工单查重
+  <button id="refreshCacheBtn" title="清除字段缓存并重新查重"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 5v6h-6"/></svg>重新查重</button></h2>
+  <label for="fieldNamesInput">查重字段 <span>用逗号或换行分隔</span></label>
+  <textarea id="fieldNamesInput" rows="2" spellcheck="false"></textarea>
+  <div class="row"><label for="matchModeSelect">匹配方式</label><select id="matchModeSelect"><option value="exact">完全匹配</option><option value="contains">包含关键词</option></select></div>
+  <label class="row">打开工单时自动查重<input type="checkbox" id="autoCheckToggle"></label>
+</section>
+<section>
+  <h2><svg viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-1 0-1-2V6q0-2 2-2Z"/><path d="M8 11h.2m3.7 0h.2m3.7 0h.2"/></svg>会话跳转 <small>SaleSmartly</small><input type="checkbox" id="sessionEnabled" aria-label="启用会话跳转"></h2>
+  <div class="row"><label for="sessionField">会话字段名</label><input type="text" id="sessionField" placeholder="会话ID"></div>
+  <p>点击工单中的「查会话」，在新标签页搜索已结束会话。</p>
+</section>
+<footer><span id="version"></span><button id="saveBtn">保存设置</button></footer>
+</main>
+<div role="status" id="statusToast"></div>
+</body></html>

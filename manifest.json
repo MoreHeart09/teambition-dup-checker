@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Teambition 工单查重助手",
-  "version": "1.0.0",
-  "description": "在 Teambition 工单详情的指定自定义字段（如超管账号/超管邮箱）旁自动原地查重，并支持悬浮列表预览与新标签页打开，通用支持所有 Teambition 项目。",
+  "name": "Teambition 工单助手",
+  "version": "1.1.0",
+  "description": "在工单详情中查找重复工单，或按会话 ID 打开 SaleSmartly 已结束会话。",
   "permissions": [
     "storage"
   ],
@@ -12,7 +12,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Teambition 工单查重助手",
+    "default_title": "Teambition 工单助手",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

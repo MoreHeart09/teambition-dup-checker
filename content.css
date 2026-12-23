@@ -403,3 +403,14 @@
   justify-content: space-between;
   align-items: center;
 }
+
+a.tb-session-link {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  flex:none; white-space:nowrap; margin:5px 6px 0 0; padding:0 10px;
+  border:1px solid #b7d6ff; border-radius:14px; color:#115cdc;
+  background:#eef6ff; font:500 12px/23px "Microsoft YaHei",sans-serif;
+  text-decoration:none!important; cursor:pointer;
+}
+a.tb-session-link:hover, a.tb-session-link:focus-visible {
+  color:white; background:#1666e8; border-color:#1666e8;
+}

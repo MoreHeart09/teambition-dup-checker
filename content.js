@@ -3,6 +3,8 @@
 
   const DEFAULT_CONFIG = {
     enabled: true,
+    sessionEnabled: true,
+    sessionField: '会话ID',
     fieldNames: ['超管账号', '超管邮箱'],
     autoCheck: true,
     matchMode: 'exact', // 'exact' (=) | 'contains' (like / ~)
@@ -41,6 +43,8 @@
       chrome.storage.sync.get(DEFAULT_CONFIG, (stored) => {
         config = {
           enabled: stored.enabled !== false,
+          sessionEnabled: stored.sessionEnabled !== false,
+          sessionField: String(stored.sessionField || '').trim() || DEFAULT_CONFIG.sessionField,
           fieldNames: normalizeFieldNames(stored.fieldNames),
           autoCheck: stored.autoCheck !== false,
           matchMode: stored.matchMode === 'contains' ? 'contains' : 'exact',
@@ -710,9 +714,49 @@
   // -----------------------------
   // DOM 扫描与监听
   // -----------------------------
+  function sessionUrl(info) {
+    const normalize = name => name.replace(/\s+/g, '').toLowerCase();
+    if (!config.enabled || !config.sessionEnabled || !info?.fieldValue || info.isEditing ||
+        normalize(info.fieldName) !== normalize(config.sessionField)) return '';
+    const url = new URL('https://app.salesmartly.com/next/contact/chat-management/session-list');
+    url.searchParams.set('tab_type', '0');
+    url.searchParams.set('chat_session_code', info.fieldValue);
+    return url.href;
+  }
+
+  function updateSessionLink(row, info) {
+    let link = info.rightEl.querySelector(':scope > .tb-session-link');
+    const href = sessionUrl(info);
+    if (!href) {
+      link?.remove();
+      return;
+    }
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'tb-session-link';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>查会话 ↗';
+      for (const type of ['pointerdown','mousedown','click','auxclick','keydown']) {
+        link.addEventListener(type, event => {
+          event.stopPropagation();
+          // 工单切换时，页面可能比 DOM 观察器先更新。
+          const current = sessionUrl(extractRowInfo(row));
+          if (!current) event.preventDefault();
+          else if (link.href !== current) link.href = current;
+        });
+      }
+      info.rightEl.appendChild(link);
+    }
+    if (link.href !== href) {
+      link.href = href;
+      link.title = '在 SaleSmartly 已结束会话中搜索 ' + info.fieldValue;
+    }
+  }
+
   function removeAllWidgets() {
     closePopover();
-    document.querySelectorAll('.tb-dup-widget[data-tb-dup-widget="true"]').forEach((el) => el.remove());
+    document.querySelectorAll('.tb-session-link, .tb-dup-widget[data-tb-dup-widget="true"]').forEach((el) => el.remove());
   }
 
   function scanTaskDetailFields(forceRecheck = false) {
@@ -733,6 +777,7 @@
       const info = extractRowInfo(rowEl);
       if (!info) continue;
 
+      updateSessionLink(rowEl, info);
       const isTarget = matchesTargetField(info.fieldName);
       if (!isTarget) {
         // 如果用户在设置里移除了该字段名，清理旧挂件
@@ -836,6 +881,12 @@
         closePopover();
       }
     });
+
+    for (const type of ['focusin', 'focusout', 'input']) {
+      document.addEventListener(type, event => {
+        if (event.target.closest?.('[data-role="object-field-right"]')) scheduleScan(100);
+      });
+    }
 
     // DOM 变更观察（应对 Teambition SPA 弹窗打开、任务切换、字段保存）
     const observer = new MutationObserver((mutations) => {

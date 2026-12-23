@@ -3,6 +3,8 @@
 
   const DEFAULT_CONFIG = {
     enabled: true,
+    sessionEnabled: true,
+    sessionField: '会话ID',
     fieldNames: ['超管账号', '超管邮箱'],
     autoCheck: true,
     matchMode: 'exact',
@@ -16,6 +18,13 @@
   const saveBtn = document.getElementById('saveBtn');
   const refreshCacheBtn = document.getElementById('refreshCacheBtn');
   const statusToast = document.getElementById('statusToast');
+
+  const sessionEnabled = document.querySelector('#sessionEnabled');
+  const sessionField = document.querySelector('#sessionField');
+  document.querySelector('#version').textContent = 'v' + chrome.runtime.getManifest().version;
+  function updateState() {
+    document.querySelector('#state').textContent = enabledToggle.checked ? '已启用' : '已停用';
+  }
 
   let toastTimer = null;
 
@@ -43,10 +52,13 @@
   function loadSettings() {
     chrome.storage.sync.get(DEFAULT_CONFIG, (stored) => {
       enabledToggle.checked = stored.enabled !== false;
+      updateState();
+      sessionEnabled.checked = stored.sessionEnabled !== false;
+      sessionField.value = stored.sessionField;
       const names = Array.isArray(stored.fieldNames) && stored.fieldNames.length > 0
         ? stored.fieldNames
         : DEFAULT_CONFIG.fieldNames;
-      fieldNamesInput.value = names.join('\n');
+      fieldNamesInput.value = names.join('，');
       autoCheckToggle.checked = stored.autoCheck !== false;
       matchModeSelect.value = stored.matchMode === 'contains' ? 'contains' : 'exact';
     });
@@ -60,8 +72,11 @@
       return;
     }
 
+    sessionField.value = sessionField.value.trim() || DEFAULT_CONFIG.sessionField;
     const nextConfig = {
       enabled: enabledToggle.checked,
+      sessionEnabled: sessionEnabled.checked,
+      sessionField: sessionField.value,
       fieldNames,
       autoCheck: autoCheckToggle.checked,
       matchMode: matchModeSelect.value === 'contains' ? 'contains' : 'exact',
@@ -73,7 +88,7 @@
         showToast(`保存失败：${chrome.runtime.lastError.message}`, true);
         return;
       }
-      fieldNamesInput.value = fieldNames.join('\n');
+      fieldNamesInput.value = fieldNames.join('，');
       showToast('✓ 设置已保存并实时生效');
     });
   }
@@ -96,7 +111,14 @@
   }
 
   saveBtn.addEventListener('click', saveSettings);
-  enabledToggle.addEventListener('change', saveSettings);
+  enabledToggle.addEventListener('change', () => {
+    updateState();
+    chrome.storage.sync.set({ enabled: enabledToggle.checked }).catch(() => {
+      enabledToggle.checked = !enabledToggle.checked;
+      updateState();
+      showToast('开关保存失败', true);
+    });
+  });
   refreshCacheBtn.addEventListener('click', clearCacheAndRecheck);
 
   loadSettings();
