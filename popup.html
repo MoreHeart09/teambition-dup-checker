@@ -13,7 +13,7 @@
   <label class="power"><span id="state">已启用</span><input type="checkbox" id="enabledToggle" aria-label="启用工单助手"></label>
 </header>
 <main>
-<section>
+<div id="settings"><section>
   <h2><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V5q0-2 2-2h9v2m-4 9 2 2 4-4"/></svg>工单查重
   <button id="refreshCacheBtn" title="清除字段缓存并重新查重"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 5v6h-6"/></svg>重新查重</button></h2>
   <label for="fieldNamesInput">查重字段 <span>用逗号或换行分隔</span></label>
@@ -26,7 +26,23 @@
   <div class="row"><label for="sessionField">会话字段名</label><input type="text" id="sessionField" placeholder="会话ID"></div>
   <p>点击工单中的「查会话」，在新标签页搜索已结束会话。</p>
 </section>
-<footer><span id="version"></span><button id="saveBtn">保存设置</button></footer>
+</div>
+<div id="updates" hidden>
+<section>
+<h2>版本更新<button id="back">返回设置</button></h2>
+<strong id="headline"></strong>
+<p id="checked" role="status"></p>
+<p id="notes"></p>
+<div class="row"><button id="check">检查更新</button><button id="later" hidden>稍后提醒</button><a id="download" class="primary" hidden>下载更新</a></div>
+</section>
+<section>
+<h2>Windows 更新步骤</h2>
+<ol><li>下载并运行安装器，等待文件更新完成。</li><li>打开 <b>chrome://extensions/</b>，点击工单助手的重新加载按钮。</li><li>刷新工单页，核对插件版本。</li></ol>
+<p>安装器使用 %LOCALAPPDATA%\TeambitionDupChecker。其他目录请下载 ZIP 并解压覆盖原插件文件。</p>
+<div class="row"><a id="zip" hidden>下载 ZIP</a><a id="history">历史版本与回退 ↗</a></div>
+</section>
+</div>
+<footer><button id="openUpdates"><span id="version"></span><span id="updateLabel">检查更新 ›</span></button><button id="saveBtn">保存设置</button></footer>
 </main>
 <div role="status" id="statusToast"></div>
 </body></html>

@@ -39,3 +39,15 @@ footer{padding:1px 3px}
 #statusToast.error{background:#a32940}
 :focus-visible{outline:2px solid #73a8ff;outline-offset:2px}
 .power span{color:white;margin:0}
+
+[hidden]{display:none!important}
+#openUpdates{gap:8px}
+#updateLabel,a{color:#135bcf;text-decoration:none;cursor:pointer}
+#openUpdates.new #updateLabel:before{content:"";display:inline-block;background:#ed4053;width:7px;height:7px;border-radius:50%;margin-right:5px}
+#updates{font-size:13px;line-height:1.7}
+#updates p{font-size:12px;overflow-wrap:anywhere}
+#headline{font-size:17px;color:#1156c6}
+#notes{white-space:pre-wrap;max-height:126px;overflow:auto;color:#314565}
+#updates ol{margin:0;padding-left:20px}
+.primary{background:#1964ef;color:white;padding:7px 16px;border-radius:9px}
+a:hover{text-decoration:underline}

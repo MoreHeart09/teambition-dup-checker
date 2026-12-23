@@ -2,16 +2,16 @@
 setlocal
 chcp 65001 >nul
 powershell.exe -NoProfile -Command ^
- "$ErrorActionPreference='Stop'; $repo='MoreHeart09/teambition-dup-checker'; $branch='main';" ^
+ "$ErrorActionPreference='Stop'; $repo='MoreHeart09/teambition-dup-checker'; $tag='latest'; $sha='';" ^
  "$dest=Join-Path $env:LOCALAPPDATA 'TeambitionDupChecker'; $stage=$dest+'.stage-'+[guid]::NewGuid().ToString('N'); $backup=$dest+'.backup-'+[guid]::NewGuid().ToString('N');" ^
  "try {" ^
  "  Add-Type -AssemblyName System.IO.Compression.FileSystem; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;" ^
  "  Write-Host ('正在从 GitHub 下载工单助手  '+$repo) -ForegroundColor Cyan;" ^
- "  $url='https://github.com/'+$repo+'/archive/refs/heads/'+$branch+'.zip';" ^
+ "  $base='https://github.com/'+$repo+'/releases/'; if($tag -eq 'latest'){ $base+='latest/download/' }else{ $base+='download/'+$tag+'/' }; $url=$base+'Teambition.zip';" ^
  "  $zip=$stage+'.zip'; Invoke-WebRequest -Uri $url -UseBasicParsing -OutFile $zip -TimeoutSec 60;" ^
- "  $archive=[IO.Compression.ZipFile]::OpenRead($zip);" ^
+ "  if($sha -and (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha){ throw '安装包校验失败，已停止。' }; $archive=[IO.Compression.ZipFile]::OpenRead($zip);" ^
  "  try {" ^
- "    $root=$repo.Split('/')[1]+'-'+$branch+'/';" ^
+ "    $root='';" ^
  "    New-Item -ItemType Directory -Path (Join-Path $stage 'icons') | Out-Null;" ^
  "    foreach($file in @('manifest.json','content.js','content.css','popup.html','popup.css','popup.js','icons/icon16.png','icons/icon48.png','icons/icon128.png')) {" ^
  "      $entry=$archive.GetEntry($root+$file); if(!$entry -or !$entry.Length){throw ('缺少文件  '+$file)};" ^
@@ -19,11 +19,11 @@ powershell.exe -NoProfile -Command ^
  "    }" ^
  "  } finally { $archive.Dispose() };" ^
  "  $manifest=Get-Content -LiteralPath (Join-Path $stage 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json;" ^
- "  if($manifest.manifest_version -ne 3 -or $manifest.name -ne 'Teambition 工单助手' -or [version]$manifest.version -lt [version]'1.1.0'){throw '请先把新版插件文件上传至 GitHub 仓库根目录。'};" ^
+ "  if($manifest.manifest_version -ne 3 -or $manifest.name -ne 'Teambition 工单助手' -or ($tag -ne 'latest' -and ('v'+$manifest.version) -ne $tag)){throw '安装包版本不匹配。'};" ^
  "  $update=Test-Path -LiteralPath $dest;" ^
  "  if($update){" ^
  "    $old=Get-Content -LiteralPath (Join-Path $dest 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json;" ^
- "    if($old.name -notin @('Teambition 工单查重助手','Teambition 工单助手') -or [version]$old.version -gt [version]$manifest.version){throw '已有目录不匹配或本地版本更高，已停止。'};" ^
+ "    if($old.name -notin @('Teambition 工单查重助手','Teambition 工单助手')){throw '已有目录不匹配，已停止。'}; if([version]$old.version -gt [version]$manifest.version){if((Read-Host ('回退到 v'+$manifest.version+'？输入 YES 确认')) -cne 'YES'){throw '已取消回退'}};" ^
  "    [IO.Directory]::Move($dest,$backup); Write-Host ('旧版备份  '+$backup);" ^
  "  };" ^
  "  try { [IO.Directory]::Move($stage,$dest) } catch { if($update){[IO.Directory]::Move($backup,$dest)}; throw };" ^

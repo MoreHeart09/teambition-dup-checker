@@ -15,18 +15,13 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $repoOwner  = 'MoreHeart09'
 $repoName   = 'teambition-dup-checker'
-$branch     = 'main'
 $dstDir     = Join-Path $env:LOCALAPPDATA 'TeambitionDupChecker'
 $tempRoot   = Join-Path ([System.IO.Path]::GetTempPath()) ("tb-dup-install-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 $zipFile    = Join-Path $tempRoot 'repo.zip'
 $extractDir = Join-Path $tempRoot 'extracted'
 
-$archiveUrl = "https://github.com/$repoOwner/$repoName/archive/refs/heads/$branch.zip"
-$downloadUrls = @(
-    $archiveUrl,
-    "https://ghfast.top/$archiveUrl",
-    "https://gh-proxy.com/$archiveUrl"
-)
+$archiveUrl = "https://github.com/$repoOwner/$repoName/releases/latest/download/Teambition.zip"
+$downloadUrls = @($archiveUrl)
 
 $extensionEntries = @(
     'manifest.json',
@@ -106,13 +101,15 @@ try {
     if (-not (Test-Path $dstDir)) {
         New-Item -ItemType Directory -Path $dstDir -Force | Out-Null
     } else {
-        Get-ChildItem -Path $dstDir -Force | Remove-Item -Recurse -Force
+        if (-not $isUpdate) { throw '目标目录已存在且没有插件清单，已停止。' }
+        $backup = $dstDir + '.backup-' + [guid]::NewGuid().ToString('N')
+        Copy-Item -LiteralPath $dstDir -Destination $backup -Recurse
     }
 
     foreach ($entry in $extensionEntries) {
         $srcPath = Join-Path $srcExtDir $entry
         if (Test-Path $srcPath) {
-            Copy-Item -Path $srcPath -Destination (Join-Path $dstDir $entry) -Recurse -Force
+            Copy-Item -LiteralPath $srcPath -Destination $dstDir -Recurse -Force
         }
     }
 
