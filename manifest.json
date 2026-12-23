@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Teambition 工单助手",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "在工单详情中查找重复工单，或按会话 ID 打开 SaleSmartly 已结束会话。",
   "permissions": [
     "storage",

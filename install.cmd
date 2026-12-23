@@ -9,7 +9,7 @@ powershell.exe -NoProfile -Command ^
  "  Write-Host ('正在从 GitHub 下载工单助手  '+$repo) -ForegroundColor Cyan;" ^
  "  $base='https://github.com/'+$repo+'/releases/'; if($tag -eq 'latest'){ $base+='latest/download/' }else{ $base+='download/'+$tag+'/' }; $url=$base+'Teambition.zip';" ^
  "  $zip=$stage+'.zip'; Invoke-WebRequest -Uri $url -UseBasicParsing -OutFile $zip -TimeoutSec 60;" ^
- "  if($sha -and (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha){ throw '安装包校验失败，已停止。' }; $archive=[IO.Compression.ZipFile]::OpenRead($zip);" ^
+ "  $algo=[Security.Cryptography.SHA256]::Create(); try { $actual=[BitConverter]::ToString($algo.ComputeHash([IO.File]::ReadAllBytes($zip))).Replace('-','') } finally { $algo.Dispose() }; if($sha -and $actual -ne $sha){ throw '安装包校验失败，已停止。' }; $archive=[IO.Compression.ZipFile]::OpenRead($zip);" ^
  "  try {" ^
  "    $root='';" ^
  "    New-Item -ItemType Directory -Path (Join-Path $stage 'icons') | Out-Null;" ^

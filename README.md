@@ -1,4 +1,4 @@
-# Teambition 工单助手 1.2.0
+# Teambition 工单助手 1.2.1
 
 [下载 Windows 安装器 install.cmd](https://github.com/MoreHeart09/teambition-dup-checker/releases/latest/download/install.cmd)
 
